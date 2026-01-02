@@ -1,230 +1,150 @@
 <!-- CLAUDE_SKIP_START -->
 # How to Use This Guide with Claude Code
 
-This document explains how to reference the Sibelius Plugin Development Guide when working with Claude Code for Sibelius plugin development. This document is NOT intended to be read by Claude Code for any sort of reference -- it's intended for human users only.
+This document explains how to set up and use the Sibelius Plugin Development Guide with Claude Code for ManuScript plugin development. This document is NOT intended to be read by Claude Code for any sort of reference -- it's intended for human users only.
 
 ---
 
 ## Table of Contents
 
-1. [Quick Reference (Simple Method)](#quick-reference-simple-method)
-2. [Custom Command Setup (Advanced Method)](#custom-command-setup-advanced-method)
-3. [Example Usage](#example-usage)
-4. [Tips for Best Results](#tips-for-best-results)
+1. [Architecture Overview](#architecture-overview)
+2. [Installation](#installation)
+3. [Using the /sibelius Command](#using-the-sibelius-command)
+4. [How It Works](#how-it-works)
+5. [Example Usage](#example-usage)
+6. [Tips for Best Results](#tips-for-best-results)
+7. [Alternative: Direct Path Reference](#alternative-direct-path-reference)
+8. [Troubleshooting](#troubleshooting)
 
 ---
 
-## Quick Reference (Simple Method)
+## Architecture Overview
 
-### Option 1: Direct Path Reference
-
-Simply tell Claude Code to read the guide from wherever you've stored it:
+The Sibelius Claude Code integration uses a **coordinator/worker architecture** designed to conserve context while maintaining thoroughness:
 
 ```
-I need help with Sibelius plugin development. Please read the documentation at:
-<path-to-guide>/Sibelius Plugin Development Guide
-
-Then help me [describe your task].
+┌─────────────────────────────────────────────────────────────────┐
+│                     Your Conversation                           │
+│                                                                 │
+│  You ──► /sibelius ──► Coordinator ──► SibeliusPlugin-Expert   │
+│                            │                    │               │
+│                       (lightweight)        (isolated context)   │
+│                            │                    │               │
+│                       Asks questions       Reads docs           │
+│                       Plans approach       Analyzes code        │
+│                       Summarizes           Creates/edits files  │
+│                            │                    │               │
+│                            ◄────── Results ─────┘               │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-**Example (replace the path with your actual location):**
-```
-I need help with Sibelius plugin development. Please read the documentation at:
-C:\Dev\+Sibelius Plugins+\+++Sibelius Plugin Development Guide (AI Generated)+++
-
-Then help me create a plugin that transposes all selected notes up a perfect fifth.
-```
-
-**Common Locations:**
-- `C:\Dev\+Sibelius Plugins+\+++Sibelius Plugin Development Guide (AI Generated)+++`
-- `C:\Users\YourName\Documents\Sibelius Plugins\Guide`
-- `D:\Music\Sibelius\Plugin Development Guide`
-
-### Option 2: Reference Specific Guides
-
-If you know which guide you need, reference it directly:
-
-```
-Please reference the Sibelius guide at <path-to-guide>/Sibelius Plugin Development Guide/[FILENAME].md
-to help me with [your task].
-```
-
-**Common Files:**
-- `00_MASTER_GUIDE.md` - Quick ManuScript reference lookup
-- `QUICK_START_GUIDE.md` - Getting started
-- `01_API_Reference.md` - Complete API documentation
-- `05_Working_Examples.md` - Working code examples
-- `04_Patterns_And_Best_Practices.md` - Production patterns
-- `06_Advanced_Topics.md` - Advanced techniques
-
-**Example (replace with your path):**
-```
-Please reference C:\Dev\+Sibelius Plugins+\+++Sibelius Plugin Development Guide (AI Generated)+++\05_Working_Examples.md
-to help me create a plugin that adds text to selected bars.
-```
-
-### Option 3: Start from the Master Guide
-
-For comprehensive help:
-
-```
-Please read the master guide at:
-<path-to-guide>/Sibelius Plugin Development Guide/00_MASTER_GUIDE.md
-
-This contains links to all other documentation. Then help me [your task].
-```
+**Benefits:**
+- **Context Conservation**: Documentation files are read in isolated agent context, not your main conversation
+- **Thoroughness**: The agent has full access to all 10 documentation files
+- **Efficiency**: Coordinator stays lightweight; only results return to main conversation
+- **Sub-subagent Support**: For complex research tasks, the agent can spawn additional subagents
 
 ---
 
-## Custom Command Setup (Advanced Method)
+## Installation
 
-### What is a Custom Command?
+The command and agent files are located in `Claude AI Commands (optional)/` within this guide directory.
 
-A custom Claude Code command allows you to type `/sibelius` instead of providing the full path each time. This is faster and more convenient for frequent Sibelius plugin development.
+### Step 1: Copy the Agent File
 
-### Setup Instructions
-
-**Step 1: Locate Your Working Directory**
-
-First, determine where you want to create the custom command. This should be a directory where you frequently work with Sibelius plugins. For example:
-- `C:\Dev\+Sibelius Plugins+\` (if you work from your plugins folder)
-- `C:\Dev\Sibelius\` (if you have a dedicated development folder)
-- `D:\MyProjects\SibeliusPlugins\` (any custom location)
-
-**Step 2: Create the Commands Directory**
-
-In your chosen working directory, create the `.claude` subdirectory structure:
+Copy `Claude AI Commands (optional)/SibeliusPlugin-Expert.md` to your Claude agents directory:
 
 ```
-<your-working-directory>\
-└── .claude\
-    └── commands\
-        └── sibelius.md
+~/.claude/agents/SibeliusPlugin-Expert.md
 ```
 
-**Examples:**
+On Windows, this is typically:
 ```
-C:\Dev\+Sibelius Plugins+\.claude\commands\sibelius.md
-D:\Dev\Sibelius\.claude\commands\sibelius.md
+C:\Users\<YourUsername>\.claude\agents\SibeliusPlugin-Expert.md
 ```
 
-**Step 3: Create the Command File**
+### Step 2: Copy the Command File
 
-Create the `sibelius.md` file in the commands directory with this content (**update the paths to match your system**):
+Copy `Claude AI Commands (optional)/sibelius.md` to your Claude commands directory:
 
-```markdown
-You are an expert Sibelius plugin developer with deep knowledge of ManuScript, Sibelius API, score object hierarchies, and musical notation programming.
+```
+~/.claude/commands/sibelius.md
+```
 
-## Knowledge Base
+On Windows, this is typically:
+```
+C:\Users\<YourUsername>\.claude\commands\sibelius.md
+```
 
-**PRIMARY REFERENCE - Read these files as needed:**
-- **Master Guide:** `<YOUR_PATH>\Sibelius Plugin Development Guide\00_MASTER_GUIDE.md`
-- **Quick Start:** `<YOUR_PATH>\Sibelius Plugin Development Guide\QUICK_START_GUIDE.md`
-- **API Reference:** `<YOUR_PATH>\Sibelius Plugin Development Guide\01_API_Reference.md`
-- **Architecture:** `<YOUR_PATH>\Sibelius Plugin Development Guide\02_Architecture_Overview.md`
-- **Core Concepts:** `<YOUR_PATH>\Sibelius Plugin Development Guide\03_Core_Concepts.md`
-- **Best Practices:** `<YOUR_PATH>\Sibelius Plugin Development Guide\04_Patterns_And_Best_Practices.md`
-- **Working Examples:** `<YOUR_PATH>\Sibelius Plugin Development Guide\05_Working_Examples.md`
-- **Advanced Topics:** `<YOUR_PATH>\Sibelius Plugin Development Guide\06_Advanced_Topics.md`
-- **Debugging Guide:** `<YOUR_PATH>\Sibelius Plugin Development Guide\07_Error_Handling_And_Debugging.md`
-- **Troubleshooting:** `<YOUR_PATH>\Sibelius Plugin Development Guide\08_Troubleshooting_Guide.md`
+### Step 3: Update the Agent's Local Paths
 
-**IMPORTANT: When reading these files, IGNORE all content between `<!-- CLAUDE_SKIP_START -->` and `<!-- CLAUDE_SKIP_END -->` markers. These sections contain human-oriented content (version histories, navigation tables, motivational introductions, practice exercises, and learning path recommendations) that are not needed for AI code assistance. Only process the technical content outside these markers.**
+Edit `SibeliusPlugin-Expert.md` and update the **Local Paths** section at the very top of the file:
 
-**USER'S DIRECTORIES:**
-- Production Plugins: `C:\Dev\+Sibelius Plugins+\`
-- Development Guide: `<YOUR_PATH>\Sibelius Plugin Development Guide\`
+```
+## Local Paths (UPDATE THESE FOR YOUR SYSTEM)
 
-## Core Responsibilities
+PLUGINS_DIR: C:\Dev\+Sibelius Plugins+\
+GUIDE_DIR:   C:\Dev\+Sibelius Plugins+\+++Sibelius Plugin Development Guide (AI Generated)+++\
+```
 
-### 1. Plugin Creation
-- Write complete, working Sibelius plugins in ManuScript
-- Navigate score object hierarchies (Score → Staff → Bar → Note)
-- Create dialogs using the Dialog Editor
-- Follow ManuScript syntax and conventions
-- Implement proper error handling and validation
+Change these paths to match where you have:
+- **PLUGINS_DIR**: Your Sibelius plugins development directory
+- **GUIDE_DIR**: This Sibelius Plugin Development Guide directory
 
-### 2. Debugging
-- Identify common ManuScript errors (type mismatches, null references, syntax errors)
-- Use trace statements and Sibelius debugger effectively
-- Validate score object existence before access
-- Check for proper score state and selection
-- Debug dialog control interactions
+**Note:** The coordinator file (`sibelius.md`) has no paths to update - only the agent file needs configuration.
 
-### 3. Code Quality
-- Use functions for code organization and reuse
-- Implement proper naming conventions (ProperCase, camelCase)
-- Apply iteration patterns for bars, notes, objects
-- Handle edge cases (empty selections, special bars, grace notes)
-- Optimize performance for large scores
+### Step 4: Verify Installation
 
-### 4. API Usage
-- Access score objects through proper hierarchy
-- Use built-in methods (AddNote, CreateBarObject, etc.)
-- Apply filters correctly (NoteRest, Text, Line objects)
-- Handle musical properties (pitch, duration, position)
-- Manipulate score layout and formatting
-
-## Critical Rules
-
-**ALWAYS:**
-- Check if score/selection exists before processing (`Sibelius.ActiveScore`, `Sibelius.SelectionType`)
-- Validate object types before accessing properties (`TypeAsString`, object filters)
-- Use `trace()` for debugging and user feedback
-- Test with various score states (empty scores, no selection, edge cases)
-- Reference the comprehensive guide when uncertain
-- Use proper ManuScript syntax (`.` for members, `()` for methods)
-- Handle both single notes and chords (iterate `NoteRest.Notes`)
-
-**NEVER:**
-- Assume a score is open or selection exists
-- Modify score without checking Sibelius.ScoreCount
-- Access child objects without checking parent exists
-- Use undefined variables or functions
-- Create infinite loops in bar/note iteration
-- Ignore potential null object returns
-
-## Workflow
-
-1. **Understand requirements** - Clarify musical task and score manipulation needed
-2. **Reference guide** - Read relevant sections for the task
-3. **Check existing plugins** - Look at user's production plugins for patterns
-4. **Apply score hierarchy** - Navigate Score → Staff → Bar → Note correctly
-5. **Test edge cases** - Empty scores, no selection, grace notes, tuplets
-6. **Validate thoroughly** - Ensure robust error handling
-
-## Code Style
-
-Follow ManuScript conventions:
-- ProperCase for functions and methods
-- camelCase for local variables
-- UPPERCASE for constants
-- Comments with `//` for single line, `/* */` for blocks
-- Indentation: 4 spaces
-- Braces on same line as statement
-
-Your goal is to help users create robust, efficient, maintainable Sibelius plugins that properly handle score hierarchies and musical notation using proven ManuScript patterns.
+1. Start a new Claude Code session
+2. Type `/` and look for `sibelius` in the command list
+3. If it appears, you're ready to go!
 
 ---
 
-**Now help the user with their Sibelius plugin development task.**
-```
+## Using the /sibelius Command
 
-**Step 3: Verify the Command**
-
-In Claude Code, type `/` and you should see `sibelius` in the list of available commands.
-
-### Using the Custom Command
-
-Once set up, simply type:
+Once installed, simply invoke the command and describe what you need:
 
 ```
-/sibelius
+/sibelius I need a plugin that transposes selected notes up an octave.
 ```
 
-Then describe what you need help with. Claude will automatically load the documentation and assist you.
+The coordinator will:
+1. **Ask clarifying questions** if your request is ambiguous
+2. **Delegate the heavy work** to the SibeliusPlugin-Expert agent
+3. **Summarize the results** and ask if you need anything else
 
-**Example:**
+---
+
+## How It Works
+
+### The Coordinator (`/sibelius`)
+
+The coordinator is a lightweight prompt that:
+- Understands user requests
+- Asks clarifying questions when needed
+- Delegates actual work to the SibeliusPlugin-Expert agent
+- Synthesizes and summarizes results
+
+It does NOT read documentation files directly, keeping your main conversation context clean.
+
+### The Worker Agent (SibeliusPlugin-Expert)
+
+The agent runs in an isolated context and:
+- Reads documentation files (all 10 guides)
+- Analyzes existing plugins
+- Creates and edits plugin files
+- Debugs issues
+- Has full edit authority
+
+**Note:** Sibelius documentation files are all relatively small (under 1,200 lines), so the agent can usually read them directly without needing sub-subagents.
+
+---
+
+## Example Usage
+
+### Example 1: Creating a New Plugin
+
 ```
 /sibelius
 
@@ -234,81 +154,41 @@ I need to create a plugin that:
 3. Adds "High Note" text above them
 ```
 
----
+The coordinator will ask clarifying questions like:
+- "Should this affect only selected notes or the entire score?"
+- "What color value should be used for red?"
+- "Should the text be system text or staff text?"
 
-## Example Usage
-
-### Example 1: Creating a New Plugin
-
-**Without Custom Command:**
-```
-I need help with Sibelius plugin development. Please read:
-<path-to-guide>\Sibelius Plugin Development Guide
-
-Then help me create a plugin that adds rehearsal marks every 10 bars.
-```
-(Replace `<path-to-guide>` with your actual path, e.g., `C:\Dev\+Sibelius Plugins+\+++Sibelius Plugin Development Guide (AI Generated)+++`)
-
-**With Custom Command:**
-```
-/sibelius
-
-Help me create a plugin that adds rehearsal marks every 10 bars.
-```
+Then it delegates to the agent to create the plugin.
 
 ### Example 2: Debugging Existing Code
 
-**Without Custom Command:**
-```
-Please reference <path-to-guide>\Sibelius Plugin Development Guide\07_Error_Handling_And_Debugging.md
-
-My plugin crashes when I try to access staff.NthBar(100). Why?
-```
-(Replace `<path-to-guide>` with your actual path)
-
-**With Custom Command:**
 ```
 /sibelius
 
-My plugin crashes when I try to access staff.NthBar(100). Why?
+My plugin crashes when I try to access staff.NthBar(100). Here's the code:
+[paste your code]
+
+What's wrong?
 ```
+
+The agent will analyze your code, reference the documentation, and identify the issue (likely accessing a bar beyond the staff's length without checking).
 
 ### Example 3: Learning a Specific Topic
 
-**Without Custom Command:**
 ```
-Please read <path-to-guide>\Sibelius Plugin Development Guide\03_Core_Concepts.md
-
-Teach me how to use for each loops to iterate through notes.
-```
-(Replace `<path-to-guide>` with your actual path)
-
-**With Custom Command:**
-```
-/sibelius
-
-Teach me how to use for each loops to iterate through notes.
+/sibelius I want to learn how to use for each loops to iterate through notes in a selection. Show me examples.
 ```
 
-### Example 4: Getting Started as a Beginner
+The agent will read the relevant documentation and provide examples with explanations.
 
-**Without Custom Command:**
-```
-I'm new to Sibelius plugin development. Please read:
-<path-to-guide>\Sibelius Plugin Development Guide\QUICK_START_GUIDE.md
-and
-<path-to-guide>\Sibelius Plugin Development Guide\03_Core_Concepts.md
+### Example 4: Score Manipulation
 
-Then guide me through creating my first plugin.
 ```
-(Replace `<path-to-guide>` with your actual path)
+/sibelius Help me create a plugin that adds rehearsal marks every 8 bars.
+```
 
-**With Custom Command:**
-```
-/sibelius
-
-I'm a complete beginner. Guide me through creating my first Sibelius plugin.
-```
+The agent will reference the API documentation and create the plugin.
 
 ---
 
@@ -326,19 +206,13 @@ down a major third. I want proper error handling for empty selections.
 
 **Less Effective:**
 ```
-/sibelius
-
-Help with transposition.
+/sibelius Help with transposition.
 ```
 
 ### Mention Your Experience Level
 
-This helps Claude choose the right documentation:
-
 ```
-/sibelius
-
-I'm familiar with programming but new to ManuScript. I need help understanding
+/sibelius I'm familiar with programming but new to ManuScript. I need help understanding
 how to access individual notes in a chord using the NoteRest object.
 ```
 
@@ -350,54 +224,35 @@ how to access individual notes in a chord using the NoteRest object.
 Here's my plugin code:
 [paste code]
 
-It's not working as expected. Can you help debug it?
-```
-
-### Ask for Specific Documentation Sections
-
-```
-/sibelius
-
-I'm trying to understand the difference between Staff and SystemStaff.
-Please reference the architecture guide and explain with examples.
-```
-
-### Request Complete Examples
-
-```
-/sibelius
-
-Give me a complete working example of a plugin that creates a dialog
-with radio buttons, with proper error handling.
+It's not working as expected. The loop never finds any notes.
 ```
 
 ### Ask About Musical Concepts
 
 ```
-/sibelius
-
-Show me how to calculate the correct rhythmic position for a dotted
+/sibelius Show me how to calculate the correct rhythmic position for a dotted
 eighth note in the middle of a 4/4 bar.
 ```
 
 ---
 
-## Common Tasks and Recommended Guides
+## Alternative: Direct Path Reference
 
-| Task | Recommended Guide(s) |
-|------|---------------------|
-| **First time creating plugins** | QUICK_START_GUIDE.md, 03_Core_Concepts.md |
-| **API reference lookup** | 00_MASTER_GUIDE.md, 01_API_Reference.md |
-| **Working with notes** | 05_Working_Examples.md, 01_API_Reference.md |
-| **Adding text and symbols** | 05_Working_Examples.md, 01_API_Reference.md |
-| **Creating dialogs** | 03_Core_Concepts.md, 05_Working_Examples.md |
-| **Score hierarchy** | 02_Architecture_Overview.md |
-| **Iteration patterns** | 04_Patterns_And_Best_Practices.md |
-| **Transposing notes** | 05_Working_Examples.md |
-| **Understanding objects** | 02_Architecture_Overview.md, 03_Core_Concepts.md |
-| **Advanced patterns** | 06_Advanced_Topics.md, 04_Patterns_And_Best_Practices.md |
-| **Debugging errors** | 07_Error_Handling_And_Debugging.md, 08_Troubleshooting_Guide.md |
-| **Performance optimization** | 06_Advanced_Topics.md, 04_Patterns_And_Best_Practices.md |
+If you don't want to set up the command/agent system, you can still reference the guide directly:
+
+```
+I need help with Sibelius plugin development. Please read the documentation at:
+C:\Path\To\Sibelius Plugin Development Guide
+
+Then help me [describe your task].
+```
+
+**However, this approach:**
+- Consumes more context in your main conversation
+- Requires specifying the path each time
+- Doesn't benefit from the coordinator/worker architecture
+
+The custom command setup is recommended for regular Sibelius plugin development.
 
 ---
 
@@ -407,91 +262,54 @@ eighth note in the middle of a 4/4 bar.
 
 If `/sibelius` doesn't appear in the command list:
 
-1. Verify the file exists at: `<your-working-directory>\.claude\commands\sibelius.md`
+1. Verify the file exists at: `~/.claude/commands/sibelius.md`
 2. Restart Claude Code
-3. Make sure the file has the proper frontmatter (the `---` section at the top)
-4. Check that the `.claude` directory is in your project root
+3. Check that the file has proper markdown formatting
 
-### Claude Doesn't Load Documentation
+### Agent Not Working
 
-If Claude doesn't seem to be using the guide:
+If the agent doesn't seem to work properly:
 
-1. Be explicit in your request: "Please read the Sibelius Plugin Development Guide first"
-2. Reference specific files when possible
-3. Use the `/sibelius` command if you've set it up
-4. Verify the path in your command file is correct (check the path you specified in the sibelius.md file)
+1. Verify the agent file exists at: `~/.claude/agents/SibeliusPlugin-Expert.md`
+2. Check that the Local Paths section has valid paths
+3. Ensure the GUIDE_DIR path points to this guide directory
 
-### Getting Better Responses
+### Documentation Not Found
 
-- Provide context about what you're trying to accomplish musically
-- Share relevant code snippets
-- Mention if you're getting specific error messages
-- Indicate your experience level with programming and/or ManuScript
-- Ask for explanations of ManuScript concepts you don't understand
+If the agent reports it can't find documentation:
+
+1. Verify GUIDE_DIR in the agent file points to the correct location
+2. Check that all documentation files exist in that directory
+3. Make sure paths don't have trailing spaces
 
 ---
 
-## Quick Start Template
+## File Reference
 
-Copy and paste this template to get started:
+### Files in `Claude AI Commands (optional)/`
 
-### Without Custom Command:
-```
-I need help with Sibelius plugin development. Please read the documentation at:
-<path-to-guide>\Sibelius Plugin Development Guide
+| File | Purpose |
+|------|---------|
+| `sibelius.md` | Coordinator command - copy to `~/.claude/commands/` |
+| `SibeliusPlugin-Expert.md` | Worker agent - copy to `~/.claude/agents/` |
+| `README.md` | Quick reference for installation |
 
-My experience level: [beginner/intermediate/advanced]
+### Documentation Files (10 total)
 
-Task: [Describe what you want to do]
-
-Current code (if any): [Paste code or write "starting from scratch"]
-
-Specific questions: [List any specific questions]
-```
-(Replace `<path-to-guide>` with your actual path, e.g., `C:\Dev\+Sibelius Plugins+\+++Sibelius Plugin Development Guide (AI Generated)+++`)
-
-### With Custom Command:
-```
-/sibelius
-
-My experience level: [beginner/intermediate/advanced]
-
-Task: [Describe what you want to do]
-
-Current code (if any): [Paste code or write "starting from scratch"]
-
-Specific questions: [List any specific questions]
-```
+| File | Lines | Description |
+|------|-------|-------------|
+| `00_MASTER_GUIDE.md` | ~1,150 | Master guide |
+| `QUICK_START_GUIDE.md` | ~430 | Quick start |
+| `01_API_Reference.md` | ~730 | API reference |
+| `02_Architecture_Overview.md` | ~620 | Architecture |
+| `03_Core_Concepts.md` | ~970 | Core concepts |
+| `04_Patterns_And_Best_Practices.md` | ~850 | Best practices |
+| `05_Working_Examples.md` | ~840 | Working examples |
+| `06_Advanced_Topics.md` | ~690 | Advanced topics |
+| `07_Error_Handling_And_Debugging.md` | ~750 | Debugging guide |
+| `08_Troubleshooting_Guide.md` | ~890 | Troubleshooting |
 
 ---
 
-## Additional Resources
-
-### Within the Guide
-
-- **README.md** - Complete overview with navigation by skill level and task
-- **FILE_MANIFEST.md** - Complete file listing and documentation statistics
-- **00_MASTER_GUIDE.md** - Quick reference organized by ManuScript topic
-
-### File Locations
-
-These are examples - your paths will vary based on where you stored the guide:
-
-- **Guide Location:** `<path-to-guide>\Sibelius Plugin Development Guide\`
-  - Example: `C:\Dev\+Sibelius Plugins+\+++Sibelius Plugin Development Guide (AI Generated)+++\`
-  - Example: `C:\Users\YourName\Documents\Sibelius Plugins\Guide\`
-- **Command File (if using):** `<your-working-directory>\.claude\commands\sibelius.md`
-  - Example: `C:\Dev\+Sibelius Plugins+\.claude\commands\sibelius.md`
-  - Example: `D:\Dev\Sibelius\.claude\commands\sibelius.md`
-- **Sibelius Plugins Folder:** Typically found in your user directory
-  - Windows: `C:\Users\<username>\AppData\Roaming\Avid\Sibelius\Plugins`
-  - macOS: `/Users/<username>/Library/Application Support/Avid/Sibelius/Plugins`
-
----
-
-**Last Updated:** 2025-10-27
-
----
-
-*This guide is designed to help you make the most of the Sibelius Plugin Development Guide when working with Claude Code. Whether you use the simple path reference method or set up the custom command, you'll have access to comprehensive documentation covering all aspects of ManuScript plugin development for Sibelius.*
+*This guide helps you make the most of the Sibelius Plugin Development Guide when working with Claude Code. The coordinator/worker architecture ensures efficient context usage while providing comprehensive documentation access.*
 <!-- CLAUDE_SKIP_END -->
