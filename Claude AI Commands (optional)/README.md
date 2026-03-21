@@ -20,8 +20,9 @@ This conserves context in the main conversation while maintaining thoroughness.
 3. Edit `SibeliusPlugin-Expert.md` and update the **Local Paths** section at the top:
    - `PLUGINS_DIR`: Your Sibelius plugins directory
    - `GUIDE_DIR`: Your Sibelius Plugin Development Guide directory
-
-> **Note:** The coordinator (`sibelius.md`) has no paths - only the agent needs updating.
+4. Edit `sibelius.md` and update the **User Configuration** table at the top:
+   - **Plugins Directory**: Your Sibelius plugins directory
+   - **Guide Directory**: Your Sibelius Plugin Development Guide directory
 
 ---
 
